@@ -1136,6 +1136,17 @@ RUN --mount=type=cache,target=/opt/uv/cache \
         && rm -f /tmp/kv-before.txt /tmp/kv-after.txt /tmp/kv-new.txt; \
     fi
 
+# The AWS EFA userspace for the KV connectors above, as in vllm-openai-base:
+# NIXL's LIBFABRIC plugin and Mooncake's EFA transport load libfabric and hwloc
+# at runtime, so without it the CI image cannot test P/D over EFA.
+ARG EFA_INSTALLER_VERSION
+ARG EFA_INSTALLER_SHA256
+RUN --mount=type=bind,source=tools/install_efa.sh,target=/tmp/install_efa.sh,ro \
+    if [ "${CUDA_VERSION%%.*}" = "13" ] && [ "${PYTORCH_NIGHTLY}" != "1" ] \
+        && [ "$TARGETPLATFORM" != "linux/arm64" ]; then \
+        /tmp/install_efa.sh "${EFA_INSTALLER_VERSION}" "${EFA_INSTALLER_SHA256}"; \
+    fi
+
 # Prebuilt hybrid-model test extensions. --no-deps --offline: their dependencies
 # come only from the hash-pinned test requirements installed above.
 RUN --mount=type=bind,from=hybrid-test-wheels,source=/wheels,target=/tmp/hybrid-test-wheels \

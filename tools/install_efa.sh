@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Install the AWS EFA userspace (libfabric, aws-ofi-nccl, hwloc) into the
-# release image and check that NIXL and NCCL resolve to it. Run by the
-# vllm-openai-base stage of docker/Dockerfile when INSTALL_KV_CONNECTORS=true.
+# Install the AWS EFA userspace (libfabric, aws-ofi-nccl, hwloc) and check
+# that NIXL and NCCL resolve to it. Run by two stages of docker/Dockerfile:
+# vllm-openai-base (the release image) when INSTALL_KV_CONNECTORS=true, and
+# test-deps (the CI test image) on CUDA 13, stable PyTorch and x86_64, the
+# condition under which test-deps installs the KV connectors.
 #
 # Usage: install_efa.sh <installer_version> <installer_sha256>
 set -eux
